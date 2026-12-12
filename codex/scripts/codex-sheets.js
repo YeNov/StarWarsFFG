@@ -25,6 +25,7 @@ import { getFatedSigilMask } from "./codex-fated-sigil.js";
 import { buildTalentTierMap, groupTalentsByTier } from "./codex-talent-tiers.js";
 import { placeCodexPopup } from "./codex-popup-position.js";
 import { codexXpBuyActive } from "./codex-xp-buy.js";
+import { resilienceCheckPool } from "./codex-crit-recovery.js";
 import { effectiveSheetTheme } from "./sheet-theme.js";
 import { CODEX_ROOT } from "./codex-paths.js";
 
@@ -1853,14 +1854,10 @@ export const CodexSchemeMixin = (Base) => class extends Base {
             ui.notifications.warn(game.i18n.localize("SWFFG.Codex.CritTrauma.NoResilienceSkill"));
             return;   // no stamp
           }
-          const pool = new DicePoolFFG({
-            ability: Math.max(characteristic?.value ?? 0, skill?.rank ?? 0),
-            boost: skill.boost, setback: skill.setback, remsetback: skill.remsetback,
-            force: skill.force ?? 0, advantage: skill.advantage, dark: skill.dark, light: skill.light,
-            failure: skill.failure, threat: skill.threat, success: skill.success,
-            triumph: skill?.triumph ?? 0, despair: skill?.despair ?? 0,
-          });
-          pool.upgrade(Math.min(characteristic.value ?? 0, skill.rank ?? 0));
+          // Difficulty = the injury's severity.
+          const { dice, upgrades } = resilienceCheckPool(skill, characteristic, item.system?.severity);
+          const pool = new DicePoolFFG(dice);
+          pool.upgrade(upgrades);
           const flavor = `${game.i18n.localize("SWFFG.Rolling")} ${game.i18n.localize("SWFFG.Codex.CritTrauma.RollResilience")}...`;
           // Pool as the third argument so the skill's added symbols count (see _cdxApplyStrainRecovery).
           const roll = new game.ffg.RollFFG(pool.renderDiceExpression(), {}, pool);   // may throw here → BEFORE the stamp
