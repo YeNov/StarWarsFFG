@@ -19,7 +19,7 @@ import { collectOfferedBuffs, withAppliedBuffs } from "../helpers/optional-buffs
 import { parseOptionText } from "../helpers/roll-options.js";
 import { collectOfferedOptions, linkedMacroUuids } from "../helpers/roll-options-offer.js";
 import { liveOptionValues, planOptionStates, rollOptionInputs, swapValues } from "../helpers/roll-option-costs.js";
-import { cardPanelContext, formatRollOptionsLine, keepOffered, rollOptionCardEntries, tickedRowCount } from "../helpers/roll-option-card.js";
+import { cardPanelContext, formatRollOptionsLine, hasUsableRow, keepOffered, rollOptionCardEntries, tickedRowCount } from "../helpers/roll-option-card.js";
 import { chargeRollOptionCost, localizeRollOptionText } from "../helpers/roll-option-hooks.js";
 
 /** The card's content, re-rendered on every change. */
@@ -370,6 +370,8 @@ export class RollOptionsCard {
     const badge = panel.querySelector(".ffg-roll-options-count");
     if (badge) badge.textContent = count > 0 ? String(count) : "";
     const toggle = panel.querySelector(".ffg-roll-options-toggle");
+    // A red dot on the tab says the card has something this roll can use, even while folded.
+    toggle?.classList.toggle("ffg-ro-usable", show && hasUsableRow({ buffs: this.buffs, states: this.states, twoWeaponsAvailable: this.twoWeaponsAvailable }));
     toggle?.setAttribute("title", count > 0
       ? `${game.i18n.localize("SWFFG.RollOptions.Panel.Toggle")} (${game.i18n.format("SWFFG.RollOptions.Panel.Ticked", { count })})`
       : game.i18n.localize("SWFFG.RollOptions.Panel.Toggle"));

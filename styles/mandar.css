@@ -1845,6 +1845,22 @@ img {
   font-size: 9px;
   font-weight: 600;
 }
+/* A red dot on the tab when the card has a row this roll can use (hasUsableRow). */
+.starwarsffg .ffg-roll-options-toggle {
+  position: relative;
+}
+.starwarsffg .ffg-roll-options-toggle.ffg-ro-usable::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e0302a;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 4px rgba(224, 48, 42, 0.8);
+  pointer-events: none;
+}
 .starwarsffg .ffg-ro-section + .ffg-ro-section {
   margin-top: 8px;
 }

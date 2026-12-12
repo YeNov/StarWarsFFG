@@ -5,7 +5,7 @@ import fs from "node:fs";
 import "./_stub/foundry-stub.mjs";
 import {
   cardPanelContext, costText, describeCharge, formatRollOptionsLine, keepOffered, optionChoicesContext, optionReasonText,
-  rollOptionCardEntries, tickedRowCount,
+  hasUsableRow, rollOptionCardEntries, tickedRowCount,
 } from "../../modules/helpers/roll-option-card.js";
 import { planOptionStates } from "../../modules/helpers/roll-option-costs.js";
 
@@ -177,6 +177,17 @@ test("ticked rows are counted for the fold tab", () => {
   const buffs = [{ key: "x", applied: true }, { key: "y" }, { key: "z" }];
   assert.equal(tickedRowCount({ buffs, tickedBuffKeys: new Set(["y"]), states, twoWeapons: "same" }), 5);
   assert.equal(tickedRowCount({ buffs: [], tickedBuffKeys: new Set(), states, twoWeapons: "no" }), 2);
+});
+
+test("the fold tab's dot shows only when a row can still be used", () => {
+  const none = { buffs: [], states: { rows: [] }, twoWeaponsAvailable: false };
+  assert.equal(hasUsableRow(none), false, "nothing offered");
+  assert.equal(hasUsableRow({ ...none, twoWeaponsAvailable: true }), true, "Two weapons");
+  assert.equal(hasUsableRow({ ...none, buffs: [{ key: "x" }] }), true, "a buff to tick");
+  assert.equal(hasUsableRow({ ...none, buffs: [{ key: "x", applied: true }] }), false, "a locked buff is already spent");
+  assert.equal(hasUsableRow({ ...none, states: { rows: [{ key: "a", disabled: true }] } }), false, "a greyed-out option");
+  assert.equal(hasUsableRow({ ...none, states: { rows: [{ key: "a", disabled: true }, { key: "b" }] } }), true, "one option open");
+  assert.equal(hasUsableRow({ ...none, states: { rows: [{ key: "a", disabled: true, ticked: true }] } }), true, "a ticked option is in use");
 });
 
 test("a skill change keeps only what is still offered", () => {

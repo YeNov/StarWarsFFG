@@ -267,6 +267,21 @@ export function tickedRowCount({ buffs, tickedBuffKeys, states, twoWeapons }) {
 }
 
 /**
+ * Whether the card has a row the roll can use, for the red dot on the fold tab: the Two weapons
+ * switch, a buff not already spent in a sent pool, or an option row that is ticked or not greyed out.
+ * @param {object} params
+ * @param {object[]} params.buffs
+ * @param {{rows: object[]}} params.states
+ * @param {boolean} params.twoWeaponsAvailable
+ * @returns {boolean}
+ */
+export function hasUsableRow({ buffs, states, twoWeaponsAvailable }) {
+  if (twoWeaponsAvailable === true) return true;
+  if ((buffs ?? []).some((buff) => buff.applied !== true)) return true;
+  return (states?.rows ?? []).some((row) => row.ticked || !row.disabled);
+}
+
+/**
  * The ticks, picked branches and buff ticks a new offer still has rows for, as when the skill of an
  * initiative roll changes: the rest are dropped, the kept values stay as they were.
  * @param {{selection: Record<string, number>, choices: Record<string, string>, buffKeys: Set<string>}} state
