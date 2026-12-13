@@ -285,6 +285,27 @@ test("armour sums soak and defence from its qualities, attachments and own rows"
   assert.deepEqual(data.adjusteditemmodifier.map((m) => m.name), ["Deflective"]);
 });
 
+test("a Defence or Soak modification inside an armour attachment adds to the armour", () => {
+  // The shape the attachment sheet's Modifications tab writes: "Armor Stat" / "defence".
+  const attachment = {
+    name: "Plating",
+    type: "itemattachment",
+    system: {
+      rank: null,
+      hardpoints: { value: 1 },
+      attributes: {},
+      itemmodifier: [
+        { name: "Deflector", type: "itemmodifier", system: { rank: 1, attributes: { attr1: attr("defence", "Armor Stat", "1") } } },
+        { name: "Padding", type: "itemmodifier", system: { rank: 1, attributes: { attr1: attr("soak", "Armor Stat", "1") } } },
+      ],
+    },
+  };
+  const data = applyItemAdjustments(armour({ itemattachment: [attachment] }), "armour", ctx());
+
+  assert.equal(data.defence.adjusted, 2);   // 1 base + 1 from the modification
+  assert.equal(data.soak.adjusted, 3);      // 2 base + 1 from the modification
+});
+
 test("armour skips a modifier row whose backing effect is switched off", () => {
   const system = armour({ attributes: { "Padding": attr("soak", "Armor Stat", 2) } });
   assert.equal(applyItemAdjustments(structuredClone(system), "armour", ctx()).soak.adjusted, 4);
