@@ -19,10 +19,8 @@ function armourStatColumn(label) {
 // `system.<stat>.adjusted` (item-adjustments.js). The card printed only `.value`, so a Defence
 // (or Soak) modification on an attachment never showed in the inventory.
 for (const [label, stat] of [["SOAK", "soak"], ["DEF", "defence"]]) {
-  test(`Codex armour card shows the adjusted ${stat} beside the base value`, () => {
+  test(`Codex armour card shows the total (adjusted) ${stat}`, () => {
     const column = armourStatColumn(label);
-    assert.match(column, new RegExp(`^\\{\\{item\\.system\\.${stat}\\.value\\}\\}`));
-    assert.match(column, new RegExp(`\\(\\{\\{item\\.system\\.${stat}\\.adjusted\\}\\}\\)`));
-    assert.match(column, new RegExp(`ne item\\.system\\.${stat}\\.value item\\.system\\.${stat}\\.adjusted`));
+    assert.equal(column, `{{item.system.${stat}.adjusted}}`);
   });
 }
